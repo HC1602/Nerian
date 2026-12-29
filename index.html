@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f2ec">
+<meta name="description" content="See what purchases cost in hours of your working life.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>WorkWorth</title>
+<style>
+:root{--bg:#f5f2ec;--card:#fffefa;--ink:#252a28;--muted:#747b75;--line:#e8e4dc;--green:#356b58;--green2:#e5eee8;--amber:#f2ead8;--shadow:0 8px 28px #29352b0c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+.app{max-width:620px;margin:auto;padding:env(safe-area-inset-top) 18px calc(92px + env(safe-area-inset-bottom))}
+header{padding:22px 2px 16px;display:flex;justify-content:space-between;align-items:center}
+.brand{font-weight:800;letter-spacing:-.04em;font-size:25px}.brand span{color:var(--green)}
+.eyebrow{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+h1{font-size:29px;line-height:1.12;letter-spacing:-.045em;margin:8px 0}
+h2{font-size:19px;letter-spacing:-.025em;margin:0 0 12px}
+p{margin:5px 0;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin:13px 0;box-shadow:var(--shadow)}
+.hero{background:#e7eee8;border:0;padding:20px}
+.hero .big{font-size:43px;letter-spacing:-.06em;font-weight:800;color:var(--green);line-height:1.1;margin:8px 0}
+label{display:block;font-size:13px;font-weight:650;margin:13px 0 6px}
+input,select{width:100%;border:1px solid var(--line);background:#fff;border-radius:12px;padding:13px 14px;font:inherit;color:var(--ink);outline:none}
+input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px #356b5818}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{border:0;border-radius:12px;padding:13px 16px;font:inherit;font-weight:700;cursor:pointer}
+.primary{background:var(--green);color:white;width:100%;margin-top:15px}
+.secondary{background:var(--green2);color:var(--green)}
+.ghost{background:transparent;color:var(--muted);padding:8px}
+.tabs{position:fixed;bottom:0;left:0;right:0;background:#fffefaee;backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:center;padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:5}
+.tabs button{background:none;color:var(--muted);font-size:12px;flex:1;max-width:145px;padding:8px 3px}
+.tabs button.active{color:var(--green);background:var(--green2)}
+.tabicon{font-size:19px;display:block;margin-bottom:2px}
+.view{display:none}.view.active{display:block}
+.resultrow{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.resultrow:last-child{border:0}.resultrow strong{font-variant-numeric:tabular-nums}
+.item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border:0}.item small{display:block;color:var(--muted);margin-top:3px}
+.pill{font-size:11px;background:var(--green2);color:var(--green);padding:4px 8px;border-radius:99px;font-weight:700}
+.empty{text-align:center;padding:22px 8px;color:var(--muted)}
+.note{font-size:12px;color:var(--muted);line-height:1.5}
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hidden{display:none!important}
+@media(min-width:600px){.app{padding-top:18px}.tabs{bottom:14px;left:50%;transform:translateX(-50%);width:min(580px,calc(100% - 28px));border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div><div class="eyebrow">Make your time count</div><div class="brand">Work<span>Worth</span></div></div><span class="pill">PERSONAL</span></header>
+
+<section id="calculator" class="view active">
+  <div style="padding:8px 2px 10px"><div class="eyebrow">The real price of a purchase</div><h1>What will it cost<br>you in time?</h1><p>Turn pounds into hours of your working life.</p></div>
+  <div class="card">
+    <label for="itemName">What are you thinking of buying?</label><input id="itemName" placeholder="e.g. New headphones">
+    <label for="price">Purchase price (£)</label><input id="price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="120">
+    <div class="grid">
+      <div><label for="hourly">Hourly take-home pay (£)</label><input id="hourly" type="number" min="0.01" step="0.01" inputmode="decimal"></div>
+      <div><label for="shift">Hours per workday</label><input id="shift" type="number" min="0.1" step="0.1" inputmode="decimal"></div>
+    </div>
+    <button class="primary" id="calculate">Calculate my time cost</button>
+  </div>
+  <div id="result" class="card hero hidden" aria-live="polite">
+    <div class="eyebrow">Your purchase costs</div><div class="big" id="hoursResult">—</div><div id="daysResult">—</div>
+    <div class="resultrow" style="margin-top:13px"><span>Purchase price</span><strong id="priceResult">—</strong></div>
+    <div class="resultrow"><span>Hourly take-home pay</span><strong id="wageResult">—</strong></div>
+    <div class="resultrow"><span>Equivalent workdays</span><strong id="shiftResult">—</strong></div>
+    <div class="grid"><button class="secondary" id="saveWishlist">Save to wishlist</button><button class="secondary" id="saveBought">I've bought it</button></div>
+  </div>
+  <p class="note" style="padding:0 4px">This uses your take-home hourly pay. It shows the time needed to earn the price, not whether that money is left after bills.</p>
+</section>
+
+<section id="wishlist" class="view">
+  <div style="padding:8px 2px 10px"><div class="eyebrow">Things you're considering</div><h1>Your wishlist</h1><p>See the working time behind the things you want.</p></div>
+  <div class="card"><div class="resultrow"><span>Wishlist total</span><strong id="wishTotal">£0.00</strong></div><div class="resultrow"><span>Time to earn it all</span><strong id="wishTime">0h</strong></div><div id="wishList"></div></div>
+</section>
+
+<section id="history" class="view">
+  <div style="padding:8px 2px 10px"><div class="eyebrow">Your spending in working time</div><h1>Purchase history</h1><p>Keep a record of what you've bought.</p></div>
+  <div class="card"><div class="resultrow"><span>Total spent</span><strong id="spentTotal">£0.00</strong></div><div class="resultrow"><span>Working time spent</span><strong id="spentTime">0h</strong></div><div id="historyList"></div></div>
+</section>
+
+<section id="settings" class="view">
+  <div style="padding:8px 2px 10px"><div class="eyebrow">Your details</div><h1>Settings</h1><p>Set these once and WorkWorth will remember them.</p></div>
+  <div class="card">
+    <label for="setHourly">Hourly take-home pay (£)</label><input id="setHourly" type="number" min="0.01" step="0.01" inputmode="decimal">
+    <label for="setShift">Hours in a normal workday</label><input id="setShift" type="number" min="0.1" step="0.1" inputmode="decimal">
+    <button class="primary" id="saveSettings">Save settings</button>
+  </div>
+  <div class="card"><h2>Your data</h2><p class="note">Your settings, wishlist and purchase history are saved in this browser on this device. They are not uploaded to an account.</p><button class="secondary" id="exportData" style="width:100%;margin-top:12px">Export my data</button><button class="ghost" id="clearData" style="width:100%;margin-top:8px">Delete all app data</button></div>
+</section>
+</div>
+<nav class="tabs">
+<button class="active" data-tab="calculator"><span class="tabicon">◷</span>Calculator</button>
+<button data-tab="wishlist"><span class="tabicon">♡</span>Wishlist</button>
+<button data-tab="history"><span class="tabicon">▤</span>History</button>
+<button data-tab="settings"><span class="tabicon">⚙</span>Settings</button>
+</nav>
+<script>
+const $=id=>document.getElementById(id);
+const load=()=>{try{return JSON.parse(localStorage.getItem('workworth-data'))||{hourly:15,shift:7.5,wishlist:[],history:[]}}catch(e){return {hourly:15,shift:7.5,wishlist:[],history:[]}}};
+let data=load(),last=null;
+function persist(){localStorage.setItem('workworth-data',JSON.stringify(data))}
+function money(n){return new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP'}).format(n)}
+function timeText(hours){let m=Math.round(hours*60),h=Math.floor(m/60),r=m%60;return `${h}h ${r}m`}
+function switchTab(name){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===name));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name))}
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+function updateSettingsUI(){$('hourly').value=data.hourly;$('shift').value=data.shift;$('setHourly').value=data.hourly;$('setShift').value=data.shift}
+function calculate(){
+ const name=$('itemName').value.trim()||'Untitled purchase',price=Number($('price').value),hourly=Number($('hourly').value),shift=Number($('shift').value);
+ if(!Number.isFinite(price)||price<0||!Number.isFinite(hourly)||hourly<=0||!Number.isFinite(shift)||shift<=0){alert('Please enter a valid price, hourly pay and workday length.');return}
+ last={name,price,hourly,shift,hours:price/hourly,date:new Date().toISOString()};
+ $('hoursResult').textContent=timeText(last.hours);$('daysResult').textContent=`That's ${ (last.hours/shift).toFixed(2) } working days of your life.`;$('priceResult').textContent=money(price);$('wageResult').textContent=money(hourly)+'/hour';$('shiftResult').textContent=(last.hours/shift).toFixed(2);
+ $('result').classList.remove('hidden');
+}
+$('calculate').addEventListener('click',calculate);
+function saveEntry(type){if(!last){return}let entry={...last,id:Date.now()};if(type==='wishlist')data.wishlist.unshift(entry);else data.history.unshift(entry);persist();render();$('result').classList.add('hidden');alert(type==='wishlist'?'Added to your wishlist.':'Added to your purchase history.');}
+$('saveWishlist').addEventListener('click',()=>saveEntry('wishlist'));$('saveBought').addEventListener('click',()=>saveEntry('history'));
+$('saveSettings').addEventListener('click',()=>{let h=Number($('setHourly').value),s=Number($('setShift').value);if(h<=0||s<=0||!Number.isFinite(h)||!Number.isFinite(s)){alert('Enter valid positive numbers.');return}data.hourly=h;data.shift=s;persist();updateSettingsUI();alert('Settings saved.');});
+function renderList(target,arr,kind){let el=$(target);if(!arr.length){el.innerHTML='<div class="empty">Nothing here yet.</div>';return}el.innerHTML=arr.map(x=>`<div class="item"><div><strong>${escapeHtml(x.name)}</strong><small>${money(x.price)} · ${timeText(x.hours)} of work</small></div><button class="ghost" aria-label="Remove ${escapeHtml(x.name)}" data-remove="${kind}:${x.id}">✕</button></div>`).join('')}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){let wt=data.wishlist.reduce((a,x)=>a+x.price,0),wh=data.wishlist.reduce((a,x)=>a+x.hours,0),st=data.history.reduce((a,x)=>a+x.price,0),sh=data.history.reduce((a,x)=>a+x.hours,0);$('wishTotal').textContent=money(wt);$('wishTime').textContent=timeText(wh);$('spentTotal').textContent=money(st);$('spentTime').textContent=timeText(sh);renderList('wishList',data.wishlist,'wishlist');renderList('historyList',data.history,'history')}
+document.addEventListener('click',e=>{let b=e.target.closest('[data-remove]');if(!b)return;let [kind,id]=b.dataset.remove.split(':');data[kind]=data[kind].filter(x=>String(x.id)!==id);persist();render()});
+$('exportData').addEventListener('click',()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='workworth-data.json';a.click();URL.revokeObjectURL(url)});
+$('clearData').addEventListener('click',()=>{if(confirm('Delete all WorkWorth settings, wishlist and history on this device? This cannot be undone.')){localStorage.removeItem('workworth-data');data={hourly:15,shift:7.5,wishlist:[],history:[]};updateSettingsUI();render();alert('App data cleared.')}});
+updateSettingsUI();render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
