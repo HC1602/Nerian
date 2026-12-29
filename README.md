@@ -10,6 +10,10 @@ For the PWA/offline service worker, serve this folder over localhost:
 You can also deploy the folder contents to GitHub Pages. Use HTTPS for installation and service-worker support.
 
 ## Features
+- Single-column responsive layout with deep-blue theme
+- Expense graphs by category, including spend percentages and working-time cost
+- Savings goals can be edited or deleted
+- Updated offline cache version (v5)
 - Monthly take-home pay and weekly hours settings
 - Price-to-working-time calculator
 - Wishlist and purchased list
