@@ -13,7 +13,7 @@ You can also deploy the folder contents to GitHub Pages. Use HTTPS for installat
 - Single-column responsive layout with deep-blue theme
 - Expense graphs by category, including spend percentages and working-time cost
 - Savings goals can be edited or deleted
-- Updated offline cache version (v6)
+- Updated offline cache version (v7)
 - Monthly take-home pay and weekly hours settings
 - Price-to-working-time calculator
 - Wishlist and purchased list
@@ -32,4 +32,4 @@ Hourly estimate = monthly take-home pay / (weekly contracted hours × 52 / 12).
 Purchase time = price / hourly estimate.
 
 
-Version 6 updates: single-column layouts across screen sizes; category budgets can be set as spending limits or savings targets; savings pots support deposits, withdrawals and editing their name/target; the interest-rate page has been removed from navigation; buttons use a darker blue theme. Existing local data remains under the same `workworth-data` storage key.
+Version 7 updates: single-column layouts across screen sizes; category budgets can be set as spending limits or savings targets; savings pots support deposits, withdrawals and editing their name/target; the interest-rate page has been removed from navigation; buttons use a darker blue theme. Existing local data remains under the same `workworth-data` storage key.
