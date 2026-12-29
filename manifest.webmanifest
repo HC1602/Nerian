@@ -1,11 +1,11 @@
 {
-  "name": "WorkWorth",
-  "short_name": "WorkWorth",
+  "name": "Nerian",
+  "short_name": "Nerian",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#f5f4f0",
   "theme_color": "#202d38",
-  "description": "Private personal finance and working-time tracker.",
+  "description": "Private personal finance, budgeting and savings tracker.",
   "icons": [
     {
       "src": "icon.svg",
