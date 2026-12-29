@@ -1,0 +1,28 @@
+# WorkWorth
+
+A local-first personal finance and working-time tracker PWA.
+
+## Run locally
+For the PWA/offline service worker, serve this folder over localhost:
+- Python: `python -m http.server 8000`
+- Open `http://localhost:8000`
+
+You can also deploy the folder contents to GitHub Pages. Use HTTPS for installation and service-worker support.
+
+## Features
+- Monthly take-home pay and weekly hours settings
+- Price-to-working-time calculator
+- Wishlist and purchased list
+- Monthly income/expense transactions and category breakdown
+- Category budgets
+- Recurring transaction templates (manually add to a month to avoid accidental duplicates)
+- Savings goals and debt balances/APR notes
+- JSON backup/restore and transaction CSV export
+- Local browser storage and offline cache
+
+## Data and privacy
+Financial records are saved in localStorage in the browser profile on the device. They are not synced and may be lost if browser site data is cleared. Export JSON backups regularly. This is a personal tracking tool, not a bank-connected service or regulated financial advice tool.
+
+## Calculation
+Hourly estimate = monthly take-home pay / (weekly contracted hours × 52 / 12).
+Purchase time = price / hourly estimate.
