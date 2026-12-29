@@ -51,15 +51,13 @@ button{border:0;border-radius:12px;padding:13px 16px;font:inherit;font-weight:70
 <header><div><div class="eyebrow">Make your time count</div><div class="brand">Work<span>Worth</span></div></div><span class="pill">PERSONAL</span></header>
 
 <section id="calculator" class="view active">
-  <div style="padding:8px 2px 10px"><div class="eyebrow">The real price of a purchase</div><h1>What will it cost<br>you in time?</h1><p>Turn pounds into hours of your working life.</p></div>
+  <div style="padding:8px 2px 10px"><div class="eyebrow">The real price of a purchase</div><h1>What will it cost<br>you in time?</h1><p>Enter a price to see how much of your working life it represents.</p></div>
   <div class="card">
-    <label for="itemName">What are you thinking of buying?</label><input id="itemName" placeholder="e.g. New headphones">
-    <label for="price">Purchase price (£)</label><input id="price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="120">
-    <div class="grid">
-      <div><label for="hourly">Hourly take-home pay (£)</label><input id="hourly" type="number" min="0.01" step="0.01" inputmode="decimal"></div>
-      <div><label for="shift">Hours per workday</label><input id="shift" type="number" min="0.1" step="0.1" inputmode="decimal"></div>
-    </div>
-    <button class="primary" id="calculate">Calculate my time cost</button>
+    <div class="resultrow" style="padding-top:0"><span>Using your saved earnings</span><strong id="savedRate">£15.00/hour</strong></div>
+    <div class="resultrow"><span>Normal working day</span><strong id="savedShift">7.5 hours</strong></div>
+    <button class="ghost" id="editEarnings" style="padding:8px 0">Edit my pay and hours →</button>
+    <label for="price">What is the price? (£)</label>
+    <input id="price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 120">
   </div>
   <div id="result" class="card hero hidden" aria-live="polite">
     <div class="eyebrow">Your purchase costs</div><div class="big" id="hoursResult">—</div><div id="daysResult">—</div>
@@ -68,7 +66,7 @@ button{border:0;border-radius:12px;padding:13px 16px;font:inherit;font-weight:70
     <div class="resultrow"><span>Equivalent workdays</span><strong id="shiftResult">—</strong></div>
     <div class="grid"><button class="secondary" id="saveWishlist">Save to wishlist</button><button class="secondary" id="saveBought">I've bought it</button></div>
   </div>
-  <p class="note" style="padding:0 4px">This uses your take-home hourly pay. It shows the time needed to earn the price, not whether that money is left after bills.</p>
+  <p class="note" style="padding:0 4px">Your pay and working hours are saved in Settings, so you only need to enter a price here. This shows the time needed to earn the price, not whether that money is left after bills.</p>
 </section>
 
 <section id="wishlist" class="view">
@@ -106,18 +104,25 @@ function money(n){return new Intl.NumberFormat('en-GB',{style:'currency',currenc
 function timeText(hours){let m=Math.round(hours*60),h=Math.floor(m/60),r=m%60;return `${h}h ${r}m`}
 function switchTab(name){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===name));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name))}
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
-function updateSettingsUI(){$('hourly').value=data.hourly;$('shift').value=data.shift;$('setHourly').value=data.hourly;$('setShift').value=data.shift}
+function updateSettingsUI(){
+ $('setHourly').value=data.hourly;$('setShift').value=data.shift;
+ $('savedRate').textContent=money(data.hourly)+'/hour';
+ $('savedShift').textContent=Number(data.shift).toLocaleString('en-GB')+' hours';
+}
 function calculate(){
- const name=$('itemName').value.trim()||'Untitled purchase',price=Number($('price').value),hourly=Number($('hourly').value),shift=Number($('shift').value);
- if(!Number.isFinite(price)||price<0||!Number.isFinite(hourly)||hourly<=0||!Number.isFinite(shift)||shift<=0){alert('Please enter a valid price, hourly pay and workday length.');return}
- last={name,price,hourly,shift,hours:price/hourly,date:new Date().toISOString()};
+ const priceText=$('price').value;
+ if(priceText.trim()===''){$('result').classList.add('hidden');last=null;return}
+ const price=Number(priceText),hourly=Number(data.hourly),shift=Number(data.shift);
+ if(!Number.isFinite(price)||price<0||!Number.isFinite(hourly)||hourly<=0||!Number.isFinite(shift)||shift<=0){$('result').classList.add('hidden');last=null;return}
+ last={name:'Purchase',price,hourly,shift,hours:price/hourly,date:new Date().toISOString()};
  $('hoursResult').textContent=timeText(last.hours);$('daysResult').textContent=`That's ${ (last.hours/shift).toFixed(2) } working days of your life.`;$('priceResult').textContent=money(price);$('wageResult').textContent=money(hourly)+'/hour';$('shiftResult').textContent=(last.hours/shift).toFixed(2);
  $('result').classList.remove('hidden');
 }
-$('calculate').addEventListener('click',calculate);
+$('price').addEventListener('input',calculate);
+$('editEarnings').addEventListener('click',()=>switchTab('settings'));
 function saveEntry(type){if(!last){return}let entry={...last,id:Date.now()};if(type==='wishlist')data.wishlist.unshift(entry);else data.history.unshift(entry);persist();render();$('result').classList.add('hidden');alert(type==='wishlist'?'Added to your wishlist.':'Added to your purchase history.');}
 $('saveWishlist').addEventListener('click',()=>saveEntry('wishlist'));$('saveBought').addEventListener('click',()=>saveEntry('history'));
-$('saveSettings').addEventListener('click',()=>{let h=Number($('setHourly').value),s=Number($('setShift').value);if(h<=0||s<=0||!Number.isFinite(h)||!Number.isFinite(s)){alert('Enter valid positive numbers.');return}data.hourly=h;data.shift=s;persist();updateSettingsUI();alert('Settings saved.');});
+$('saveSettings').addEventListener('click',()=>{let h=Number($('setHourly').value),s=Number($('setShift').value);if(h<=0||s<=0||!Number.isFinite(h)||!Number.isFinite(s)){alert('Enter valid positive numbers.');return}data.hourly=h;data.shift=s;persist();updateSettingsUI();calculate();alert('Settings saved.');});
 function renderList(target,arr,kind){let el=$(target);if(!arr.length){el.innerHTML='<div class="empty">Nothing here yet.</div>';return}el.innerHTML=arr.map(x=>`<div class="item"><div><strong>${escapeHtml(x.name)}</strong><small>${money(x.price)} · ${timeText(x.hours)} of work</small></div><button class="ghost" aria-label="Remove ${escapeHtml(x.name)}" data-remove="${kind}:${x.id}">✕</button></div>`).join('')}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function render(){let wt=data.wishlist.reduce((a,x)=>a+x.price,0),wh=data.wishlist.reduce((a,x)=>a+x.hours,0),st=data.history.reduce((a,x)=>a+x.price,0),sh=data.history.reduce((a,x)=>a+x.hours,0);$('wishTotal').textContent=money(wt);$('wishTime').textContent=timeText(wh);$('spentTotal').textContent=money(st);$('spentTime').textContent=timeText(sh);renderList('wishList',data.wishlist,'wishlist');renderList('historyList',data.history,'history')}
