@@ -36,7 +36,3 @@ Version 7 updates: single-column layouts across screen sizes; category budgets c
 
 
 Version 8: app branding changed to Nerian, including the installed PWA name, browser title, header, icon, backup filenames and cache version. The local data key remains `workworth-data` so existing records are retained.
-
-
-## PWA installation files (v9)
-The repository includes `manifest.json`, 192×192 and 512×512 PNG app icons, and a service worker that precaches these assets. Upload **the contents of this folder** to the GitHub Pages repository root (not the enclosing folder and not just the ZIP).
